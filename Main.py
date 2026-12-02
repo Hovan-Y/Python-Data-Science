@@ -1,4 +1,5 @@
 #Imports
+from matplotlib.pylab import choice
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -11,14 +12,12 @@ df = df[df["Team Number"] != 0]
 #Tell the User the file was loaded
 print(len(df), "rows loaded")
 
-
+#Average Score Function based on Team Number
 def averageScore(teamNumber : int) :
     teamTotal = df[df["Team Number"] == teamNumber]["Points Total"]
-    return round(teamTotal.mean(), 1)
+    return round(teamTotal.mean(), 2)
 
-print(averageScore(5024))
-print(averageScore(1285))
-
+#Scatter Plot Function to compare two teams
 def scatterPlot(teamANumber : int, teamBNumber : int) :
     teamA = df[df["Team Number"] == teamANumber]["Points Total"]
     teamB = df[df["Team Number"] == teamBNumber]["Points Total"]
@@ -31,11 +30,53 @@ def scatterPlot(teamANumber : int, teamBNumber : int) :
     plt.xlabel("Points in one match")
     plt.show()
 
-# scatterPlot(1285, 5024)
-
+#Standard Deviation Function based on Team Number
 def standardDeviation(teamNumber : int) :
     total = df[df["Team Number"] == teamNumber]["Points Total"]
-    return round(total.std(), 1)
+    return round(total.std(), 2)
 
+#Display Team Stats Function based on Team Number
+def teamStats(teamNumber : int) :
+    print("Team", teamNumber, "Stats")
+    avg = averageScore(teamNumber)
+    stdDev = standardDeviation(teamNumber)
+    print("Average Score : ", f"{avg:.2f}")
+    print("Average Range : ", f"{avg - stdDev:.2f}" " to " f"{avg + stdDev:.2f}")
+    print("Highest Score : ", f"{df[df['Team Number'] == teamNumber]['Points Total'].max()}")
+    print("Lowest Score : ", f"{df[df['Team Number'] == teamNumber]['Points Total'].min()}")
 
+#Get Team Input Function to ensure valid team number is entered
+def getTeamInput() :
+    while True :
+        try :
+            teamNumber = int(input("Enter a Team Number : "))
+            if teamNumber in df["Team Number"].values :
+                return teamNumber
+            else :
+                print("Team Number not found. Please try again.")
+        except ValueError :
+            print("Invalid input. Please enter a valid team number.")
 
+def main() :
+    print("Welcome to the Team Stats Program!")
+    while True :
+        print("\nMenu:")
+        print("1. Get Team Stats")
+        print("2. Compare Two Teams")
+        print("3. Exit")
+        choice = input("Enter your choice (1-3): ")
+        
+        if choice == '1' :
+            teamNumber = getTeamInput()
+            teamStats(teamNumber)
+        elif choice == '2' :
+            teamANumber = getTeamInput()
+            teamBNumber = getTeamInput()
+            scatterPlot(teamANumber, teamBNumber)
+        elif choice == '3' :
+            print("Exiting the program. Goodbye!")
+            break
+        else :
+            print("Invalid choice. Please try again.")
+
+main()
